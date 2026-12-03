@@ -201,12 +201,12 @@ async def rdp_websocket(
                 account, domain = _split_account(credential.username)
                 params = {
                     "hostname": target_host, "port": str(target_port), "username": account, "password": credential.reveal(),
-                    "domain": domain, "security": settings.RDP_SECURITY, "ignore-cert": "false" if (settings.ENVIRONMENT.lower() == "production" or not settings.RDP_IGNORE_CERT) else "true",
+                    "domain": domain, "security": settings.RDP_SECURITY, "ignore-cert": "false" if (settings.ENVIRONMENT.lower() == "production" or not settings.RDP_IGNORE_CERT or bool(settings.RDP_CERT_FINGERPRINT)) else "true",
                     "resize-method": "display-update", "disable-audio": "true", "timezone": "UTC",
                     **channel_params(controls), "client-name": client_name(session_number),
                 }
                 if settings.RDP_CERT_FINGERPRINT:
-                    params["certificate"] = settings.RDP_CERT_FINGERPRINT
+                    params["cert-fingerprints"] = settings.RDP_CERT_FINGERPRINT
         except (CredentialAccessDenied, CredentialUnavailable) as exc:
             await _close_session_in_db(session_id, status_val="FAILED", reason=exc.reason)
             await refuse(exc.reason)

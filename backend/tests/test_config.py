@@ -76,3 +76,20 @@ def test_staging_accepts_secure_configuration():
 
     assert settings.DEV_MODE is False
     assert settings.ENVIRONMENT == "staging"
+
+
+def test_rdp_ignore_cert_defaults_false_and_is_rejected_in_production():
+    dev_settings = Settings(_env_file=None, ENVIRONMENT="development", DEV_MODE=True)
+    assert dev_settings.RDP_IGNORE_CERT is False
+
+    with pytest.raises(SettingsError, match="RDP_IGNORE_CERT=true is not allowed"):
+        Settings(
+            _env_file=None,
+            ENVIRONMENT="production",
+            DEV_MODE=False,
+            SECRET_KEY="a-strong-test-secret-key-for-testing-only",
+            SECRET_PROVIDER="openbao",
+            OPENBAO_ADDR="https://openbao.example.test:8200",
+            OPENBAO_TOKEN="synthetic-test-token",
+            RDP_IGNORE_CERT=True,
+        )
